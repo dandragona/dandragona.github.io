@@ -28,10 +28,6 @@
 #let heading-font = "Google Sans"
 #let body-font    = "Charter"
 
-// MLPerf Training v6.1 note: results (scores / time-to-train) are embargoed
-// until MLCommons publishes them (~Nov 16, 2026); the résumé names the
-// submission and its scale but quotes no scores.
-
 #set document(
   title: "Daniel Mandragona — Résumé",
   author: "Daniel Mandragona",
@@ -39,11 +35,11 @@
 
 #set page(
   paper: "us-letter",
-  margin: (x: 0.50in, top: 0.40in, bottom: 0.38in),
+  margin: (x: 0.46in, top: 0.34in, bottom: 0.32in),
 )
 
-#set text(font: body-font, size: 9.5pt, fill: ink, lang: "en")
-#set par(justify: false, leading: 0.54em, spacing: 0.52em)
+#set text(font: body-font, size: 9.25pt, fill: ink, lang: "en")
+#set par(justify: false, leading: 0.50em, spacing: 0.46em)
 
 // Make all links the accent color, no ugly underline boxes.
 #show link: it => text(fill: accent, it)
@@ -54,13 +50,13 @@
 
 // Section header: small-caps-ish heading in the heading font + thin rule.
 #let section(title) = {
-  v(2.6pt)
-  block(below: 3pt, {
+  v(2pt)
+  block(below: 2.5pt, {
     text(
-      font: heading-font, weight: 700, size: 10.5pt,
+      font: heading-font, weight: 700, size: 10.2pt,
       fill: deep, tracking: 0.8pt,
     )[#upper(title)]
-    v(1.5pt)
+    v(1.2pt)
     line(length: 100%, stroke: 0.6pt + accent.lighten(20%))
   })
 }
@@ -81,7 +77,7 @@
 
 // Bullet list with tight spacing and a muted marker.
 #let bullets(items) = {
-  set par(leading: 0.48em, spacing: 0.42em)
+  set par(leading: 0.45em, spacing: 0.38em)
   for it in items {
     grid(
       columns: (10pt, 1fr),
@@ -89,7 +85,7 @@
       text(fill: muted)[•],
       it,
     )
-    v(0.5pt)
+    v(0.3pt)
   }
 }
 
@@ -137,44 +133,44 @@
 // `body` is either an array of bullet items or pre-built content (e.g. a
 // sequence of `subtrack` blocks).
 #let projgroup(label, date, body) = {
-  v(2pt)
+  v(1.6pt)
   lr(
-    text(font: heading-font, weight: 700, size: 9.6pt, fill: orgink)[#label],
+    text(font: heading-font, weight: 700, size: 9.5pt, fill: orgink)[#label],
     text(font: heading-font, size: 8.8pt, fill: muted)[#date],
   )
-  v(2pt)
+  v(1.6pt)
   if type(body) == array { bullets(body) } else { body }
 }
 
 // A labeled sub-track inside a projgroup: small italic label, then bullets.
 // Used to split one long role into themed clusters without a new date row.
 #let subtrack(label, items) = {
-  v(0.5pt)
-  text(font: heading-font, weight: 600, size: 9pt, fill: accent, style: "italic")[#label]
-  v(1.5pt)
+  v(0.4pt)
+  text(font: heading-font, weight: 600, size: 8.9pt, fill: accent, style: "italic")[#label]
+  v(1.2pt)
   bullets(items)
 }
 
 // Education entry: degree · school .......... dates (+ optional detail line).
-#let eduline(degree, school, date, detail: none) = block(below: 4pt, {
-  set par(spacing: 2pt)
+#let eduline(degree, school, date, detail: none) = block(below: 3pt, {
+  set par(spacing: 1.5pt)
   lr(
     {
-      text(font: heading-font, weight: 700, size: 10pt, fill: accent)[#degree]
-      text(font: heading-font, size: 9.4pt, fill: orgink)[ #h(2pt)·#h(2pt) #school]
+      text(font: heading-font, weight: 700, size: 9.8pt, fill: accent)[#degree]
+      text(font: heading-font, size: 9.2pt, fill: orgink)[ #h(2pt)·#h(2pt) #school]
     },
     datestamp(date),
   )
   if detail != none {
-    text(size: 9.1pt, fill: muted)[#detail]
+    text(size: 9pt, fill: muted)[#detail]
   }
 })
 
 // A skills row: bold category label followed by a compact "·"-separated list.
-#let skillrow(label, items) = block(below: 3.5pt, {
-  text(font: heading-font, weight: 700, size: 9.4pt, fill: orgink)[#label:]
+#let skillrow(label, items) = block(below: 2.8pt, {
+  text(font: heading-font, weight: 700, size: 9.2pt, fill: orgink)[#label:]
   h(5pt)
-  text(size: 9.4pt, fill: ink)[#items.join([#h(4pt)#text(fill: muted)[·]#h(4pt)])]
+  text(size: 9.2pt, fill: ink)[#items.join([#h(4pt)#text(fill: muted)[·]#h(4pt)])]
 })
 
 // =============================================================================
@@ -231,9 +227,15 @@
   "Apr 2026 – Present",
   {
     subtrack(
-      "DeepSeek-V3 671B Pretraining — MLPerf 6.1",
+      "Verified TPU Kernel Compiler & Cycle-Level Timing Model",
       (
-        [Led the design and realization of an experimental batch-split pipelined DeepSeek-V3 implementation into a fully MLPerf-compliant submission at 8,192-chip scale.],
+        [Built a translation-validated TPU compiler \& cost model in Lean 4/C++: lowers symbolic IR via register \& VMEM allocation, scheduling, and assembly into single- and multi-chip kernels; proves lowering, non-aliasing, loop invariants, rigorously formalized rooflines, and math/VJP equivalence, with silicon differential fuzzing.],
+      ),
+    )
+    subtrack(
+      "DeepSeek-V3 671B Pretraining — MLPerf 6.1 (~2× Perf/TCO vs. GB300)",
+      (
+        [Led the design and build of an experimental #link("https://developers.googleblog.com/en/benchmarking-moe-training-on-ironwood-part-2-pursuing-peak-performance/")[batch-split pipelined] DeepSeek-V3 stack into Google's 8,192-chip TPU v7x submission (1.70 min): \~2× perf/TCO vs. 8K GB300 (1.53 min) and \~3× vs. 10K GB200 (2.36 min; SemiAnalysis TCO, \~1.3–2× external).],
         [Stabilized MoE training: analyzed expert-load imbalance across all 58 sparse layers, reconciled subtle aux-LB loss \& dynamic router-bias differences, restored exact FP32 router biases, and debugged a critical dataset issue resulting in faster convergence (53 → 43 steps) and +15% E2E tok/s.],
         [Overlapped shared experts with SparseCore combine reduce-scatters; coalesced and pipelined cross-slice (DCN) gradient all-reduces across the expert axis (+11% E2E tok/s at 8,192-chip scale).],
         [Drove the move from multi-slice 4×4×N to single-slice 8×A×B meshes: remapped 3D collectives, fit expert FSDP shards to whole FP8 tiles, and cut 18 relayout copies/step.],
@@ -316,7 +318,7 @@
 #let talk(title, venue, date, summary, url: none) = {
   // below: gap BETWEEN talks (clear separation). par spacing: tight gap
   // between a talk's title line and its own summary, so they read as a unit.
-  block(breakable: false, below: 4pt, {
+  block(breakable: false, below: 3pt, {
     set par(spacing: 2pt)
     lr(
       {
@@ -375,9 +377,9 @@
 
 #skillrow(
   "Languages & Frameworks",
-  ("Python", "C++", "Golang", "C", "JAX", "Pallas", "XLA / HLO"),
+  ("Python", "C++", "Golang", "C", "Lean 4", "JAX", "Pallas", "XLA / HLO"),
 )
 #skillrow(
   "ML Systems",
-  ("TPU Kernels", "Distributed Sharding & Collectives", "Quantization", "MoE", "XProf", "Roofline Analysis"),
+  ("TPU Kernels", "ML Compilers", "Sharding & Collectives", "Quantization", "MoE", "XProf", "Roofline Analysis"),
 )
