@@ -18,10 +18,6 @@
 #let heading-font = "Google Sans"
 #let body-font    = "Charter"
 
-// MLPerf Training v6.1 note: results (scores / time-to-train) are embargoed
-// until MLCommons publishes them (~Nov 16, 2026); the résumé names the
-// submission and its scale but quotes no scores.
-
 #set document(
   title: "Daniel Mandragona — Résumé",
   author: "Daniel Mandragona",
@@ -29,11 +25,11 @@
 
 #set page(
   paper: "us-letter",
-  margin: (x: 0.50in, top: 0.40in, bottom: 0.38in),
+  margin: (x: 0.46in, top: 0.34in, bottom: 0.32in),
 )
 
-#set text(font: body-font, size: 9.5pt, fill: ink, lang: "en")
-#set par(justify: false, leading: 0.54em, spacing: 0.52em)
+#set text(font: body-font, size: 9.25pt, fill: ink, lang: "en")
+#set par(justify: false, leading: 0.50em, spacing: 0.46em)
 
 // Make all links the accent color, no ugly underline boxes.
 #show link: it => text(fill: accent, it)
@@ -44,13 +40,13 @@
 
 // Section header: small-caps-ish heading in the heading font + thin rule.
 #let section(title) = {
-  v(3.2pt)
-  block(below: 3pt, {
+  v(2.4pt)
+  block(below: 2.5pt, {
     text(
-      font: heading-font, weight: 700, size: 10.5pt,
+      font: heading-font, weight: 700, size: 10.2pt,
       fill: deep, tracking: 0.8pt,
     )[#upper(title)]
-    v(1.5pt)
+    v(1.2pt)
     line(length: 100%, stroke: 0.6pt + accent.lighten(20%))
   })
 }
@@ -71,7 +67,7 @@
 
 // Bullet list with tight spacing and a muted marker.
 #let bullets(items) = {
-  set par(leading: 0.48em, spacing: 0.42em)
+  set par(leading: 0.45em, spacing: 0.38em)
   for it in items {
     grid(
       columns: (10pt, 1fr),
@@ -79,7 +75,7 @@
       text(fill: muted)[•],
       it,
     )
-    v(1.0pt)
+    v(0.4pt)
   }
 }
 
@@ -190,11 +186,11 @@
 
 #skillrow(
   "Languages & Frameworks",
-  ("C++", "Python", "Go", "C", "CUDA", "JAX", "Pallas", "XLA / HLO", "MaxText"),
+  ("C++", "Python", "Go", "C", "Lean 4", "CUDA", "JAX", "Pallas", "XLA / HLO", "MaxText"),
 )
 #skillrow(
   "ML Systems",
-  ("TPU Kernels", "Distributed Sharding & Collectives", "FP8 & MoE Training", "XProf", "Roofline Analysis", "QEC"),
+  ("TPU Kernels", "ML Compilers", "Sharding & Collectives", "FP8 & MoE Training", "XProf", "Roofline Analysis", "QEC"),
 )
 
 // =============================================================================
@@ -221,9 +217,15 @@
   "Apr 2026 – Present",
   {
     subtrack(
-      "DeepSeek-V3 671B Pretraining — MLPerf 6.1",
+      "Verified TPU Kernel Compiler & Cycle-Level Timing Model",
       (
-        [Led the design and realization of an experimental batch-split pipelined DeepSeek-V3 implementation into a fully MLPerf-compliant submission at 8,192-chip scale.],
+        [Built a translation-validated TPU compiler \& cost model in Lean 4/C++: lowers symbolic IR via register \& VMEM allocation, scheduling, and assembly into single- and multi-chip kernels; proves lowering, non-aliasing, loop invariants, rigorously formalized rooflines, and math/VJP equivalence, with silicon differential fuzzing.],
+      ),
+    )
+    subtrack(
+      "DeepSeek-V3 671B Pretraining — MLPerf 6.1 (~2× Perf/TCO vs. GB300)",
+      (
+        [Led the design and build of an experimental #link("https://developers.googleblog.com/en/benchmarking-moe-training-on-ironwood-part-2-pursuing-peak-performance/")[batch-split pipelined] DeepSeek-V3 stack into Google's 8,192-chip TPU v7x submission (1.70 min): \~2× perf/TCO vs. 8K GB300 (1.53 min) and \~3× vs. 10K GB200 (2.36 min; SemiAnalysis TCO, \~1.3–2× external).],
         [Stabilized MoE training: analyzed expert-load imbalance across all 58 sparse layers, reconciled subtle aux-LB loss \& dynamic router-bias differences, restored exact FP32 router biases, and debugged a critical dataset issue resulting in faster convergence (53 → 43 steps) and +15% E2E tok/s.],
         [Overlapped shared experts with SparseCore combine reduce-scatters; coalesced and pipelined cross-slice (DCN) gradient all-reduces across the expert axis (+11% E2E tok/s at 8,192-chip scale).],
         [Drove the move from multi-slice 4×4×N to single-slice 8×A×B meshes: remapped 3D collectives, fit expert FSDP shards to whole FP8 tiles, and cut 18 relayout copies/step.],
@@ -237,7 +239,6 @@
         [Fused VMEM dQ accumulation and causal row-band skip into Tokamax Splash Attention bwd (−3.3% DSv3 step time).],
         [Advised on a chunked Gated DeltaNet pretraining Pallas kernel (2.2× fwd + bwd time); derived the closed-form backward gradient-flow diagram used to verify correctness across the chunked recurrence.],
         [Eliminated row-max reductions in FP8 Splash Attention via fixed-ceiling softmax and a fused dynamic norm-bound gate: −22% fwd kernel at 4k, −44% at 128k, and −12–16% step time at 128k–256k without underflow.],
-        [Hand-scheduled a bare-metal C++ fused matmul-chain TPU kernel to 1.3× XLA using a Lean 4 tick model + A\* search.],
         [Reformulated complex-valued contractions in a Pallas TPU FFT kernel for a 25% speedup.],
       ),
     )
