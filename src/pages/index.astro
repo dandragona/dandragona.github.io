@@ -1,98 +1,197 @@
 ---
-import BlochSphere from '../components/BlochSphere.jsx';
+import Backdrop from '../components/Backdrop.astro';
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="Astro" hideNav={true} fullWidth={true}>
-	<div class="bloch-placeholder" aria-hidden="true"></div>
-	<div class="container">
+<Layout>
+	<Backdrop />
+	<main>
 		<h1>Daniel Mandragona</h1>
-		<p>Software Engineer</p>
-		<div class="button-container">
-			<a href="/blog" class="button"><span class="gradient-text">Blog</span></a>
-			<a href="/links" class="button"><span class="gradient-text">Links</span></a>
+		<p class="role">Machine Learning Engineer</p>
+		<div class="links">
+			<a href="/blog" class="primary">Blog</a>
+			<a href="/links">Links</a>
 		</div>
-	</div>
-	<BlochSphere client:visible />
+	</main>
+	<p class="equation" aria-hidden="true">
+		<span class="ket">ψ</span> = <span class="zero"><span data-zero>1.00</span><span class="ket">0</span></span> + <span class="one"><span data-one>0.00</span>e<sup><span data-phase>0.00</span>πi</sup><span class="ket">1</span></span>
+	</p>
 </Layout>
 
+<script>
+	import { mountBackdrop } from '../scripts/backdrop.js';
+
+	const name = document.querySelector('h1')!;
+	const zero = document.querySelector('[data-zero]')!;
+	const one = document.querySelector('[data-one]')!;
+	const phase = document.querySelector('[data-phase]')!;
+	let box = name.getBoundingClientRect();
+	let lastText = -1;
+
+	const field = mountBackdrop(document.querySelector('.backdrop')!, {
+		center: [0.5, 0.5],
+		onFrame({ state, focus, clock }: { state: number[]; focus: { x: number; y: number }; clock: number }) {
+			// The state arrow lights up the name.
+			name.style.setProperty('--x', `${focus.x - box.left}px`);
+			name.style.setProperty('--y', `${focus.y - box.top}px`);
+			if (clock > 0 && clock - lastText < 0.08) return;
+			lastText = clock;
+			const p0 = (1 + state[2]) / 2;
+			zero.textContent = Math.sqrt(p0).toFixed(2);
+			one.textContent = Math.sqrt(1 - p0).toFixed(2);
+			phase.textContent = ((Math.atan2(state[1], state[0]) / Math.PI + 2) % 2).toFixed(2);
+		},
+	});
+
+	const measureName = () => (box = name.getBoundingClientRect());
+	new ResizeObserver(measureName).observe(document.body);
+	document.fonts.ready.then(measureName);
+
+	// Clicking anywhere except a link or button measures the qubit.
+	document.addEventListener('click', (event) => {
+		if (!(event.target as Element).closest('a, button')) field.measure();
+	});
+</script>
+
 <style>
-	.bloch-placeholder {
-		position: fixed;
+	main {
+		position: absolute;
 		inset: 0;
-		z-index: 0;
-		background-color: #d5bbb1;
-		pointer-events: none;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-height: 30rem;
+		padding: 1.5rem;
+		text-align: center;
 	}
-	.container {
+
+	/* Softens the sphere behind the text. */
+	main::before {
+		content: '';
 		position: absolute;
 		top: 50%;
 		left: 50%;
-		transform: translate(-50%, -50%);
-		z-index: 1;
-		background-color: rgba(255, 255, 255, 0.25);
-		backdrop-filter: blur(6px);
-		border: 1px solid rgba(236, 238, 238, 0.2);
-		padding: 15px;
-		border-radius: 25px;
-		text-align: center;
-		color: white;
-	}
-    h1 {
-        font-size: 1.5rem;
-        background-image: linear-gradient(to right, #7456eb, #ec3636);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-    }
-    p {
-        font-size: 1.15rem;
-        background-image: linear-gradient(to right, #7456eb, #ec3636);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        margin-bottom: 20px;
-    }
-	.button-container {
-		margin-top: 20px;
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-	}
-	.button {
-		position: relative;
-		display: block;
-		width: auto;
-		padding: 10px 20px;
-		margin: 0 10px;
-		background-color: rgba(255, 255, 255, 0.25); /* Semi-transparent background */
-		backdrop-filter: blur(6px);
-		text-decoration: none;
-		border-radius: 15px;
-		transition: background-color 0.3s, transform 0.3s;
-		z-index: 1;
-        border: none; /* Remove previous border styles */
-		transform: scale(1);
-	}
-	.button::before {
-		content: '';
-		position: absolute;
-		top: -1px;
-		left: -1px;
-		right: -1px;
-		bottom: -1px;
-		background: linear-gradient(to right, #7456eb, #ec3636);
-		border-radius: 16px; /* Slightly larger than button */
 		z-index: -1;
+		width: min(1080px, 100%);
+		height: min(440px, 60%);
+		background: radial-gradient(closest-side, var(--veil), transparent);
+		transform: translate(-50%, -50%);
 	}
-    .gradient-text {
-        background-image: linear-gradient(to right, #ffffff, #ffffff);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-    }
-	.button:hover {
-		background-color: rgba(255, 255, 255, 0.4);
-		transform: scale(1.1);
+
+	h1 {
+		margin: 0;
+		padding: 0.06em 0.05em 0.12em;
+		background: radial-gradient(
+			circle max(240px, 24vw) at var(--x, 50%) var(--y, 50%),
+			var(--hot) 0%,
+			var(--cool) 46%,
+			var(--ink) 100%
+		);
+		background-clip: text;
+		-webkit-background-clip: text;
+		color: transparent;
+		font-size: clamp(2.9rem, 8.4vw, 7.4rem);
+		line-height: 1;
+		letter-spacing: -0.045em;
+	}
+
+	.role {
+		margin: 0.5rem 0 0;
+		color: var(--quiet);
+		font-size: clamp(1.05rem, 1.9vw, 1.5rem);
+		letter-spacing: -0.01em;
+	}
+
+	.links {
+		display: flex;
+		gap: 0.75rem;
+		margin-top: 2.1rem;
+	}
+
+	.links a {
+		padding: 0.95rem 1.75rem;
+		border: 1px solid var(--edge);
+		border-radius: 999px;
+		background: var(--glass);
+		backdrop-filter: blur(12px);
+		color: var(--ink);
+		font-weight: 600;
+		line-height: 1;
+		text-decoration: none;
+		transition:
+			transform 0.35s var(--spring),
+			background-color 0.25s,
+			box-shadow 0.35s;
+	}
+
+	.links a:hover {
+		background-color: var(--glass-strong);
+		transform: translateY(-2px);
+	}
+
+	.links .primary {
+		border-color: transparent;
+		background: linear-gradient(100deg, #7050ea, #d62a3a) border-box;
+		box-shadow:
+			0 10px 30px -10px rgba(190, 40, 110, 0.65),
+			inset 0 1px 0 rgba(255, 255, 255, 0.28);
+		color: #fff;
+	}
+
+	.links .primary:hover {
+		box-shadow:
+			0 16px 38px -10px rgba(190, 40, 110, 0.8),
+			inset 0 1px 0 rgba(255, 255, 255, 0.34);
+	}
+
+	.equation {
+		position: fixed;
+		bottom: 1.6rem;
+		left: clamp(1.25rem, 3vw, 2rem);
+		margin: 0;
+		color: var(--quiet);
+		font-family: var(--mono);
+		font-size: 0.95rem;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+
+	.equation sup {
+		font-size: 0.72em;
+		line-height: 0;
+	}
+
+	.zero {
+		color: var(--hot);
+	}
+
+	.one {
+		color: var(--cool);
+	}
+
+	/* The closing bracket is drawn because many fonts lack it. */
+	.ket::before {
+		content: '|';
+	}
+
+	.ket::after {
+		content: '';
+		display: inline-block;
+		width: 0.36em;
+		height: 1.05em;
+		margin-left: 0.08em;
+		background: currentColor;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 18' preserveAspectRatio='none'%3E%3Cpath d='M1 1l4 8-4 8' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E")
+			center / 100% 100% no-repeat;
+		vertical-align: -0.17em;
+	}
+
+	@media (max-width: 640px) {
+		.equation {
+			right: 0;
+			left: 0;
+			text-align: center;
+		}
 	}
 </style>

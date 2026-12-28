@@ -1,44 +1,53 @@
-### Requirement: Intro card paints before 3D scene hydration
+### Requirement: Homepage stays simple
 
-The homepage SHALL paint and make the intro card (heading, subtitle, Blog/Links buttons) interactive before the Bloch sphere's JavaScript bundle is parsed and hydrated.
+The homepage SHALL show only the name, the role, and links to Blog and Links, over the backdrop. It MUST NOT describe work or projects.
 
-#### Scenario: First paint precedes 3D hydration
-- **WHEN** a user loads `/` with a cold cache
-- **THEN** the intro card and its buttons MUST be visible and clickable before the React Three Fiber canvas has finished hydrating
+#### Scenario: Homepage content
+- **WHEN** a user loads `/`
+- **THEN** the page shows "Daniel Mandragona", "Machine Learning Engineer", a Blog link, a Links link, and the live state equation
 
-#### Scenario: Hydration directive is deferred
-- **WHEN** inspecting `src/pages/index.astro`
-- **THEN** the `<BlochSphere>` element MUST use a deferred Astro hydration directive (e.g., `client:visible` or `client:idle`) rather than `client:load`
+### Requirement: Content works before and without the backdrop
 
-### Requirement: Layout stability while 3D scene loads
+The name and links SHALL be plain HTML that does not depend on the backdrop script.
 
-The homepage SHALL not visibly shift layout when the Bloch sphere mounts.
+#### Scenario: Links before the script runs
+- **WHEN** the page has painted but the backdrop script has not run
+- **THEN** the name is readable and both links work
 
-#### Scenario: Placeholder fills the viewport before canvas mounts
-- **WHEN** the page first paints, before the WebGL canvas has initialized
-- **THEN** a full-viewport background placeholder MUST occupy the area the canvas will later cover, so the intro card position does not change once the canvas appears
+### Requirement: Backdrop has no 3D library
 
-### Requirement: Three.js imports are tree-shakeable
+The backdrop SHALL be drawn on a 2D canvas by `src/scripts/bloch-field.js`, with no runtime dependencies.
 
-Files in the Bloch sphere render path SHALL import only the named Three.js symbols they use, not the full Three namespace.
+#### Scenario: No Three.js
+- **WHEN** inspecting `package.json`
+- **THEN** it lists neither `three` nor any `@react-three` package
 
-#### Scenario: No wildcard Three import
-- **WHEN** inspecting `src/components/BlochSphere.jsx` and `src/components/GradientMaterial.js`
-- **THEN** neither file uses `import * as THREE from 'three'`
-- **AND** any Three.js symbols used are imported by name (e.g., `import { Color } from 'three'`)
+### Requirement: The state arrow follows the cursor
 
-### Requirement: Visual and interactive parity with prior Bloch sphere
+The state arrow SHALL point to the place on the sphere under the cursor, or to the nearest point on the rim when the cursor is outside the sphere.
 
-The post-hydration Bloch sphere SHALL be visually and interactively equivalent to the prior implementation.
+#### Scenario: Cursor on the page
+- **WHEN** the user moves the cursor
+- **THEN** the arrow, the lit part of the sphere, the light on the name, and the state equation all follow it
 
-#### Scenario: Auto-rotation preserved
-- **WHEN** the canvas has hydrated and is idle
-- **THEN** the sphere MUST auto-rotate around its Y axis at the same rate as before
+#### Scenario: No cursor
+- **WHEN** the cursor leaves the page, or the device has none
+- **THEN** the state precesses around the vertical axis
 
-#### Scenario: Orbit controls preserved
-- **WHEN** the user drags on the canvas
-- **THEN** the camera MUST orbit the sphere via `OrbitControls`
+### Requirement: Clicking measures the state
 
-#### Scenario: Gradient wireframe preserved
-- **WHEN** the sphere is rendered
-- **THEN** it MUST use the existing `GradientMaterial` shader with the same color stops (`#7456eb` → `red`) and wireframe appearance
+A click on the homepage outside links and buttons SHALL collapse the state to |0⟩ or |1⟩.
+
+#### Scenario: Outcome probabilities
+- **WHEN** the state has polar angle θ and the user clicks
+- **THEN** the result is |0⟩ with probability cos²(θ/2), and |1⟩ otherwise
+
+### Requirement: The backdrop never competes with reading
+
+#### Scenario: Strength by page
+- **WHEN** the user opens the homepage, a list page (`/blog`, `/links`), or a post
+- **THEN** the backdrop is at full strength, faint, or absent, in that order
+
+#### Scenario: Reduced motion
+- **WHEN** the system asks for reduced motion
+- **THEN** the backdrop draws one still frame and does not follow the cursor

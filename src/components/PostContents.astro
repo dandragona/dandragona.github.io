@@ -1,0 +1,75 @@
+---
+interface Props {
+	headings: { depth: number; slug: string; text: string }[];
+}
+
+const { headings } = Astro.props;
+---
+
+<nav class="contents" aria-label="Contents">
+	<ol>
+		{
+			headings.map(({ slug, text }) => (
+				<li>
+					<a href={`#${slug}`}>{text}</a>
+				</li>
+			))
+		}
+	</ol>
+</nav>
+
+<script>
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.contents a')];
+	const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+
+	function markCurrent() {
+		// The current section is the last one whose heading is in the top third.
+		const line = window.innerHeight / 3;
+		const current = targets.findLastIndex((target) => target.getBoundingClientRect().top < line);
+		links.forEach((link, i) => {
+			if (i === current) link.setAttribute('aria-current', 'location');
+			else link.removeAttribute('aria-current');
+		});
+	}
+
+	window.addEventListener('scroll', markCurrent, { passive: true });
+	markCurrent();
+</script>
+
+<style>
+	.contents {
+		position: sticky;
+		top: 6.5rem;
+		max-height: calc(100vh - 8rem);
+		overflow-y: auto;
+		font-size: 0.9rem;
+		line-height: 1.35;
+	}
+
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-left: 1px solid var(--edge);
+	}
+
+	a {
+		display: block;
+		margin-left: -1px;
+		padding: 0.4rem 0 0.4rem 1rem;
+		border-left: 2px solid transparent;
+		color: var(--quiet);
+		text-decoration: none;
+		transition: color 0.2s;
+	}
+
+	a:hover {
+		color: var(--ink);
+	}
+
+	a[aria-current] {
+		border-image: linear-gradient(var(--cool), var(--hot)) 1;
+		color: var(--ink);
+		font-weight: 600;
+	}
+</style>

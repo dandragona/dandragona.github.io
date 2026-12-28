@@ -1,40 +1,92 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;700&display=swap');
+@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource-variable/instrument-sans/wght-italic.css';
+@import '@fontsource-variable/source-code-pro/wght.css';
 
-/* Bold text uses the 700 weight. Headings keep the regular weight they
-   rendered with when only the 400 weight was loaded. */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    font-weight: 400;
+:root {
+	color-scheme: dark;
+	--sans: 'Instrument Sans Variable', system-ui, sans-serif;
+	--mono: 'Source Code Pro Variable', ui-monospace, monospace;
+	--spring: cubic-bezier(0.2, 1, 0.3, 1);
+	/* Post figures are drawn for this background. */
+	--figure: #d5bbb1;
+
+	--ground: radial-gradient(110% 85% at 50% 44%, #2a1733 0%, #180e1e 52%, #100913 100%);
+	--page: #180e1e;
+	--ink: #fdf3ee;
+	--body: #e8dae0;
+	--quiet: #cdb8c2;
+	--cool: #9b82ff;
+	--hot: #ff6a5e;
+	--link: #b8a6ff;
+	--glass: rgba(255, 238, 232, 0.07);
+	--glass-strong: rgba(255, 238, 232, 0.14);
+	--edge: rgba(255, 226, 214, 0.16);
+	--cloud-cool: rgba(116, 86, 235, 0.34);
+	--cloud-hot: rgba(236, 54, 54, 0.24);
+	--glow-cool: rgba(116, 86, 235, 0.24);
+	--glow-hot: rgba(236, 54, 54, 0.28);
+	--veil: rgba(20, 11, 25, 0.5);
+}
+
+@view-transition {
+	navigation: auto;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--page);
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
 body {
-    background-color: #d5bbb1;
-    color: #c0ddbf;
-    margin: 0;
-    padding: 0;
-    min-width: 0;
-    font-family: 'Source Code Pro', monospace;
+	margin: 0;
+	color: var(--ink);
+	font-family: var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	background: var(--ground);
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-weight: 600;
+	letter-spacing: -0.025em;
 }
 
 button,
 input,
 select,
 textarea {
-    font: inherit;
+	font: inherit;
 }
 
-button:focus-visible,
-a:focus-visible,
-summary:focus-visible {
-    outline: 3px solid #111827;
-    outline-offset: 3px;
+:focus-visible {
+	outline: 2px solid var(--cool);
+	outline-offset: 3px;
 }
 
-canvas {
-    width: 100vw;
-    height: 100vh;
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+	}
 }

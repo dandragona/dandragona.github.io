@@ -1,0 +1,152 @@
+---
+interface Row {
+	href: string;
+	title: string;
+	text?: string;
+	meta: string[];
+	newTab?: boolean;
+}
+
+interface Props {
+	rows: Row[];
+}
+
+const { rows } = Astro.props;
+---
+
+<ul class="rows">
+	{
+		rows.map((row) => (
+			<li>
+				<a
+					href={row.href}
+					target={row.newTab ? '_blank' : undefined}
+					rel={row.newTab ? 'noopener noreferrer' : undefined}
+				>
+					<span class="main">
+						<span class="title">{row.title}</span>
+						{row.text && <span class="text">{row.text}</span>}
+					</span>
+					<span class="meta">
+						{row.meta.map((item) => (
+							<span>{item}</span>
+						))}
+					</span>
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<script>
+	// The glow behind a row follows the cursor.
+	for (const link of document.querySelectorAll<HTMLElement>('.rows a')) {
+		link.addEventListener('pointermove', (event) => {
+			const box = link.getBoundingClientRect();
+			link.style.setProperty('--x', `${event.clientX - box.left}px`);
+			link.style.setProperty('--y', `${event.clientY - box.top}px`);
+		});
+	}
+</script>
+
+<style>
+	.rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--edge);
+	}
+
+	li {
+		border-bottom: 1px solid var(--edge);
+	}
+
+	a {
+		position: relative;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 2rem;
+		padding: 1.5rem 0;
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	a::before {
+		content: '';
+		position: absolute;
+		inset: 0 -1.25rem;
+		border-radius: 18px;
+		opacity: 0;
+		background:
+			radial-gradient(
+				circle 340px at calc(var(--x, 50%) + 1.25rem) var(--y, 50%),
+				var(--glow-hot),
+				var(--glow-cool) 45%,
+				transparent
+			),
+			var(--glass);
+		transition: opacity 0.3s;
+	}
+
+	a:hover::before,
+	a:focus-visible::before {
+		opacity: 1;
+	}
+
+	.main,
+	.meta {
+		position: relative;
+	}
+
+	.main {
+		display: grid;
+		gap: 0.4rem;
+		transition: transform 0.4s var(--spring);
+	}
+
+	a:hover .main {
+		transform: translateX(4px);
+	}
+
+	.title {
+		font-size: 1.35rem;
+		font-weight: 600;
+		line-height: 1.25;
+		letter-spacing: -0.02em;
+	}
+
+	.text {
+		max-width: 34rem;
+		color: var(--quiet);
+		line-height: 1.5;
+	}
+
+	.meta {
+		display: grid;
+		flex: none;
+		gap: 0.3rem;
+		color: var(--quiet);
+		font-family: var(--mono);
+		font-size: 0.85rem;
+		text-align: right;
+	}
+
+	@media (max-width: 640px) {
+		a {
+			flex-direction: column;
+			gap: 0.7rem;
+			padding: 1.25rem 0;
+		}
+
+		a::before {
+			inset: 0 -0.75rem;
+		}
+
+		.meta {
+			display: flex;
+			gap: 1rem;
+			text-align: left;
+		}
+	}
+</style>
