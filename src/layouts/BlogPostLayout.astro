@@ -212,23 +212,19 @@ const sections = headings.filter(({ depth }: { depth: number }) => depth <= 2);
 		cursor: pointer;
 	}
 
-	/* Figures keep the monospace font and dark ink that their labels were laid
-	   out with. */
+	/* Each figure sits on a light panel, with the monospace font and dark ink that
+	   its labels were laid out with. */
 	.post-content :global(astro-island) {
-		color: #292524;
-		font-family: var(--mono);
-	}
-
-	/* The dark theme puts each figure on a panel in the light theme's color. */
-	:global([data-theme='dark']) .post-content :global(astro-island) {
 		--width: min(100vw - 1.25rem, 53rem);
 		padding: 1.5rem;
 		border-radius: 20px;
 		background: var(--figure);
+		color: #292524;
 		color-scheme: light;
+		font-family: var(--mono);
 	}
 
-	:global([data-theme='dark']) .post-content :global(astro-island > :is(figure, div)) {
+	.post-content :global(astro-island > :is(figure, div)) {
 		margin-block: 0;
 	}
 
@@ -237,7 +233,7 @@ const sections = headings.filter(({ depth }: { depth: number }) => depth <= 2);
 			font-size: 1.0625rem;
 		}
 
-		:global([data-theme='dark']) .post-content :global(astro-island) {
+		.post-content :global(astro-island) {
 			padding: 1.25rem 0.625rem;
 		}
 	}

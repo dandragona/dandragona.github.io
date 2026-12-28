@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
-import ThemeToggle from '../components/ThemeToggle.astro';
 
 export interface Props {
 	/** Shown before the site name in the browser tab. Leave out on the homepage. */
@@ -45,26 +44,11 @@ const links = [
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 		<meta name="twitter:card" content="summary_large_image" />
-		<script is:inline>
-			// Runs before the first paint so the page never flashes the wrong theme.
-			(() => {
-				const root = document.documentElement;
-				let saved = null;
-				try {
-					saved = localStorage.getItem('theme');
-				} catch {
-					// Storage can be blocked. Use the system setting.
-				}
-				root.dataset.themeChosen = String(saved !== null);
-				root.dataset.theme =
-					saved ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-			})();
-		</script>
 	</head>
 	<body>
-		<header class="site-header">
-			{
-				path !== '/' && (
+		{
+			path !== '/' && (
+				<header>
 					<nav aria-label="Main">
 						<a class="home" href="/">
 							{siteName}
@@ -79,28 +63,20 @@ const links = [
 							</a>
 						))}
 					</nav>
-				)
-			}
-			<ThemeToggle />
-		</header>
+				</header>
+			)
+		}
 		<slot />
 	</body>
 </html>
 
 <style>
-	.site-header {
-		position: relative;
-		z-index: 2;
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 1.5rem;
+	header {
 		padding: 1.25rem clamp(1.25rem, 3vw, 2rem);
 	}
 
 	nav {
 		display: flex;
-		flex: 1;
 		align-items: baseline;
 		gap: clamp(1rem, 3vw, 1.9rem);
 	}

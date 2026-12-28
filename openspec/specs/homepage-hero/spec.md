@@ -4,7 +4,7 @@ The homepage SHALL show only the name, the role, and links to Blog and Links, ov
 
 #### Scenario: Homepage content
 - **WHEN** a user loads `/`
-- **THEN** the page shows "Daniel Mandragona", "Machine Learning Engineer", a Blog link, a Links link, the theme toggle, and the live state equation
+- **THEN** the page shows "Daniel Mandragona", "Machine Learning Engineer", a Blog link, a Links link, and the live state equation
 
 ### Requirement: Content works before and without the backdrop
 

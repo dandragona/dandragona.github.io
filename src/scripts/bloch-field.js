@@ -13,23 +13,10 @@ const CAMERA = 4.2; // Camera distance, in sphere radii.
 const HUES = 12;
 const LEVELS = 10;
 
-const PALETTES = {
-  dark: {
-    cool: [146, 118, 255],
-    hot: [255, 82, 90],
-    lit: [255, 226, 214],
-    halo: 0.2,
-    blend: 'lighter',
-    gain: 1,
-  },
-  light: {
-    cool: [90, 58, 214],
-    hot: [208, 30, 48],
-    lit: [104, 12, 88],
-    halo: 0.16,
-    blend: 'source-over',
-    gain: 1.25,
-  },
+const COLORS = {
+  cool: [146, 118, 255],
+  hot: [255, 82, 90],
+  lit: [255, 226, 214],
 };
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -156,7 +143,6 @@ const LABELS = [
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {{
- *   theme: 'light' | 'dark',
  *   still: boolean,           Draw one frame instead of animating.
  *   center: [number, number], Sphere center, as fractions of the canvas.
  *   onFrame: Function,
@@ -190,8 +176,6 @@ export function createBlochField(canvas, options) {
     };
   });
 
-  let palette = PALETTES[options.theme];
-  let strokes = [];
   let still = options.still;
   let width = 0;
   let height = 0;
@@ -211,18 +195,16 @@ export function createBlochField(canvas, options) {
   const pointer = { x: 0, y: 0, sx: 0, sy: 0, nx: 0, ny: 0, on: 0, target: 0 };
   const focus = { x: 0, y: 0 };
 
-  function buildStrokes() {
-    strokes = buckets.map((_, i) => {
-      const hue = Math.floor(i / LEVELS) / (HUES - 1);
-      const level = ((i % LEVELS) + 0.5) / LEVELS;
-      const color = mix(palette.cool, palette.hot, hue);
-      const lift = clamp((level - 0.5) * 1.2, 0, 0.62);
-      return {
-        style: rgba(mix(color, palette.lit, lift), Math.min(1, level * palette.gain)),
-        width: 0.75 + level * level * 1.7,
-      };
-    });
-  }
+  const strokes = buckets.map((_, i) => {
+    const hue = Math.floor(i / LEVELS) / (HUES - 1);
+    const level = ((i % LEVELS) + 0.5) / LEVELS;
+    const color = mix(COLORS.cool, COLORS.hot, hue);
+    const lift = clamp((level - 0.5) * 1.2, 0, 0.62);
+    return {
+      style: rgba(mix(color, COLORS.lit, lift), level),
+      width: 0.75 + level * level * 1.7,
+    };
+  });
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -413,12 +395,12 @@ export function createBlochField(canvas, options) {
         target = Math.max(target, Math.exp(-gap * gap) * w.fade);
       }
       s.lit += (target - s.lit) * (1 - Math.exp(-7 * dt));
-      const color = mix(palette.cool, palette.hot, s.hue);
+      const color = mix(COLORS.cool, COLORS.hot, s.hue);
       const alpha = clamp(0.22 + (z / s.r) * 0.2, 0.1, 0.5) + s.lit * 0.55;
       const size = s.size * scale + s.lit * 1.5;
       ctx.beginPath();
       ctx.arc(x, y, size, 0, TAU);
-      ctx.fillStyle = rgba(mix(color, palette.lit, s.lit * 0.4), alpha);
+      ctx.fillStyle = rgba(mix(color, COLORS.lit, s.lit * 0.4), alpha);
       ctx.fill();
       if (d < reach && s.lit > 0.08) linked.push({ x, y, d, lit: s.lit, color });
     }
@@ -426,7 +408,7 @@ export function createBlochField(canvas, options) {
     for (const l of linked.slice(0, 11)) {
       const grad = ctx.createLinearGradient(l.x, l.y, focus.x, focus.y);
       grad.addColorStop(0, rgba(l.color, l.lit * 0.75));
-      grad.addColorStop(1, rgba(palette.lit, l.lit * 0.18));
+      grad.addColorStop(1, rgba(COLORS.lit, l.lit * 0.18));
       const mx = lerp((l.x + focus.x) / 2, cx, 0.12);
       const my = lerp((l.y + focus.y) / 2, cy, 0.12);
       ctx.beginPath();
@@ -440,7 +422,7 @@ export function createBlochField(canvas, options) {
 
   function drawState(body, tip) {
     const hue = (state[2] + 1) / 2;
-    const color = mix(palette.cool, palette.hot, hue);
+    const color = mix(COLORS.cool, COLORS.hot, hue);
     const origin = project([0, 0, 0]);
     const foot = project(apply(body, [state[0], state[1], 0]));
 
@@ -505,7 +487,7 @@ export function createBlochField(canvas, options) {
       const overlap = (1 + dot(label.at, state)) / 2;
       const alpha = clamp(0.34 + z * 0.24, 0.12, 0.6) + Math.pow(overlap, 6) * 0.5;
       const color = rgba(
-        mix(mix(palette.cool, palette.hot, (label.at[2] + 1) / 2), palette.lit, overlap ** 6 * 0.5),
+        mix(mix(COLORS.cool, COLORS.hot, (label.at[2] + 1) / 2), COLORS.lit, overlap ** 6 * 0.5),
         alpha,
       );
       const half = (ctx.measureText(label.text).width + size * 0.34) / 2;
@@ -568,13 +550,13 @@ export function createBlochField(canvas, options) {
     focus.y = lerp(tip[1], pointer.sy, pointer.on);
 
     ctx.clearRect(0, 0, width, height);
-    ctx.globalCompositeOperation = palette.blend;
+    ctx.globalCompositeOperation = 'lighter';
 
-    const color = mix(palette.cool, palette.hot, (state[2] + 1) / 2);
+    const color = mix(COLORS.cool, COLORS.hot, (state[2] + 1) / 2);
     const haloSize = radius * 0.72;
     const halo = ctx.createRadialGradient(focus.x, focus.y, 0, focus.x, focus.y, haloSize);
-    halo.addColorStop(0, rgba(color, palette.halo));
-    halo.addColorStop(0.5, rgba(color, palette.halo * 0.36));
+    halo.addColorStop(0, rgba(color, 0.2));
+    halo.addColorStop(0.5, rgba(color, 0.072));
     halo.addColorStop(1, rgba(color, 0));
     ctx.fillStyle = halo;
     ctx.fillRect(focus.x - haloSize, focus.y - haloSize, haloSize * 2, haloSize * 2);
@@ -640,12 +622,6 @@ export function createBlochField(canvas, options) {
     pointer.target = 0;
   }
 
-  function setTheme(theme) {
-    palette = PALETTES[theme];
-    buildStrokes();
-    if (still) draw(0);
-  }
-
   function setStill(value) {
     still = value;
     if (still) {
@@ -656,11 +632,10 @@ export function createBlochField(canvas, options) {
     }
   }
 
-  buildStrokes();
   resize();
   new ResizeObserver(resize).observe(canvas);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   start();
 
-  return { measure, movePointer, releasePointer, setTheme, setStill };
+  return { measure, movePointer, releasePointer, setStill };
 }

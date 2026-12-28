@@ -11,7 +11,6 @@ export function mountBackdrop(root, { center, onFrame }) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const field = createBlochField(root.querySelector('canvas'), {
-    theme: document.documentElement.dataset.theme,
     still: reducedMotion.matches,
     center,
     onFrame(frame) {
@@ -29,8 +28,6 @@ export function mountBackdrop(root, { center, onFrame }) {
   });
 
   reducedMotion.addEventListener('change', () => field.setStill(reducedMotion.matches));
-  document.addEventListener('themechange', () =>
-    field.setTheme(document.documentElement.dataset.theme));
 
   window.addEventListener('pointermove', (event) => field.movePointer(event.clientX, event.clientY), {
     passive: true,

@@ -3,35 +3,13 @@
 @import '@fontsource-variable/source-code-pro/wght.css';
 
 :root {
+	color-scheme: dark;
 	--sans: 'Instrument Sans Variable', system-ui, sans-serif;
 	--mono: 'Source Code Pro Variable', ui-monospace, monospace;
 	--spring: cubic-bezier(0.2, 1, 0.3, 1);
-	/* Post figures are drawn for this background, in both themes. */
+	/* Post figures are drawn for this background. */
 	--figure: #d5bbb1;
-}
 
-:root {
-	color-scheme: light;
-	--ground: radial-gradient(110% 85% at 50% 44%, #f0e2db 0%, #d5bbb1 64%, #cbada2 100%);
-	--page: #e4d0c7;
-	--ink: #2b1531;
-	--body: #3a2540;
-	--quiet: #573c50;
-	--cool: #5b39d8;
-	--hot: #c81e30;
-	--link: #5733cf;
-	--glass: rgba(255, 250, 247, 0.42);
-	--glass-strong: rgba(255, 250, 247, 0.75);
-	--edge: rgba(74, 32, 62, 0.17);
-	--cloud-cool: rgba(116, 86, 235, 0.2);
-	--cloud-hot: rgba(236, 54, 54, 0.17);
-	--glow-cool: rgba(116, 86, 235, 0.16);
-	--glow-hot: rgba(236, 54, 54, 0.2);
-	--veil: rgba(238, 223, 215, 0.55);
-}
-
-:root[data-theme='dark'] {
-	color-scheme: dark;
 	--ground: radial-gradient(110% 85% at 50% 44%, #2a1733 0%, #180e1e 52%, #100913 100%);
 	--page: #180e1e;
 	--ink: #fdf3ee;
