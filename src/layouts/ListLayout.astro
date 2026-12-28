@@ -1,0 +1,46 @@
+---
+import Backdrop from '../components/Backdrop.astro';
+import Layout from './Layout.astro';
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<Layout title={title}>
+	<Backdrop faint />
+	<main>
+		<h1>{title}</h1>
+		<slot />
+	</main>
+</Layout>
+
+<script>
+	import { mountBackdrop } from '../scripts/backdrop.js';
+
+	mountBackdrop(document.querySelector('.backdrop')!, { center: [0.82, 0.56] });
+</script>
+
+<style>
+	main {
+		width: min(100% - 2.5rem, 52rem);
+		margin: 0 auto;
+		padding: clamp(2.5rem, 9vh, 6rem) 0 6rem;
+	}
+
+	h1 {
+		margin: 0 0 2.25rem;
+		font-size: clamp(2.6rem, 7vw, 4.2rem);
+		line-height: 1.05;
+		letter-spacing: -0.04em;
+	}
+
+	main :global(h2) {
+		margin: 3.5rem 0 1.1rem;
+		font-size: 1.05rem;
+		color: var(--quiet);
+		letter-spacing: 0;
+	}
+</style>
