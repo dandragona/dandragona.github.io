@@ -44,6 +44,18 @@ const links = [
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 		<meta name="twitter:card" content="summary_large_image" />
+		{
+			import.meta.env.PROD && (
+				<script
+					is:inline
+					data-goatcounter="https://dandragona.goatcounter.com/count"
+					async
+					src="https://gc.zgo.at/count.v5.js"
+					crossorigin="anonymous"
+					integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"
+				></script>
+			)
+		}
 	</head>
 	<body>
 		{
