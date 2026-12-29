@@ -9,22 +9,27 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/mdx": "^6.0.3",
-    "@astrojs/react": "^5.0.7",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/react": "^7.1.11",
     "@fontsource-variable/instrument-sans": "^6.0.0",
-    "@fontsource-variable/source-code-pro": "^5.3.2",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "astro": "^6.4.6",
-    "chart.js": "^4.5.1",
-    "katex": "^0.17.0",
-    "react": "^19.2.7",
-    "react-chartjs-2": "^5.3.1",
-    "react-dom": "^19.2.7",
+    "@fontsource-variable/source-code-pro": "^6.0.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "astro": "^7.5.4",
+    "chart.js": "^4.6.4",
+    "katex": "^0.19.4",
+    "react": "^19.3.1",
+    "react-chartjs-2": "^6.0.2",
+    "react-dom": "^19.3.1",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"
   },
   "overrides": {
-    "esbuild": "^0.28.1"
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "katex": "$katex",
+    "parse5": "^8.1.1"
   }
 }
